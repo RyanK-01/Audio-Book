@@ -8,7 +8,7 @@ def detect_file_type(file_name):
     ext = os.path.splitext(file_name)[1].lower()
     if ext == '.docx':
         return WordLoader().loader(file_name)
-    elif ext == '.pptx' or '.ppt':
+    #elif ext == '.pptx' or '.ppt':
         return PPTLoader().loader(file_name)
     elif ext == '.txt':
         return TxtLoader().loader(file_name)
@@ -59,8 +59,7 @@ class PPTLoader(BaseLoader):
                 
                 all_text.append(text)
 
-
-        return [{'page': ''}]
+        #return [{'page': ''}]
         pass
 
 class TxtLoader(BaseLoader):

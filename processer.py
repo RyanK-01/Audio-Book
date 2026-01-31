@@ -23,18 +23,6 @@ class TextProcessor:
             length_function = len
         )
 
-    # def extract_text_from_pdf(self, pdf_path):
-    #     with open(pdf_path, 'rb') as pdf_file:
-    #         reader = PyPDF2.PdfReader(pdf_file)
-    #         full_text = ''
-    #         for index, page in enumerate(reader.pages, start=1):
-    #             text = page.extract_text()
-    #             full_text += 'Page' + str(index) + '\n' + text +'\n\n'
-
-    #     print(full_text)
-    #     return full_text
-
-
     '''Break down large chunck of text to smaller ones'''
     def get_chunk(self, full_text):
         chunk = self.text_splitter.split_text(full_text)
