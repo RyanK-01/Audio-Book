@@ -1,6 +1,5 @@
 import os
 import json
-import PyPDF2
 from file_loader import detect_file_type
 from google import genai
 from google.genai import types
@@ -91,7 +90,10 @@ class TextProcessor:
 
 if __name__ == '__main__':
     processor = TextProcessor()
-    file_data = detect_file_type('Adobe_sample.pdf')
+    # Get the directory where this script is located
+    script_dir = os.path.dirname(os.path.abspath(__file__))
+    pdf_path = os.path.join(script_dir, 'Adobe_sample.pdf')
+    file_data = detect_file_type(pdf_path)
     
     if isinstance(file_data, list):
         full_text = '\n'.join([item['text'] for item in file_data])

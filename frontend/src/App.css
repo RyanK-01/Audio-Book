@@ -1,0 +1,111 @@
+/* Center everything on the screen */
+#root {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 2rem;
+  text-align: center;
+  font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
+}
+
+.container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+h1 {
+  font-size: 2.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.subtitle {
+  color: #888;
+  margin-bottom: 2rem;
+}
+
+/* Upload Zone Styles */
+.upload-zone {
+  border: 2px dashed #646cff;
+  border-radius: 10px;
+  padding: 60px;
+  cursor: pointer;
+  transition: background 0.3s;
+  background-color: #f9f9f9;
+  width: 100%;
+  max-width: 500px;
+}
+
+.upload-zone:hover {
+  background-color: #efefff;
+}
+
+.upload-zone.active {
+  background-color: #e0e0ff;
+  border-color: #4a52ff;
+}
+
+/* Processing Styles */
+.processing-zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+}
+
+.spinner {
+  animation: spin 1s linear infinite;
+  color: #646cff;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Player Styles */
+.player-zone {
+  background: #f1f1f1;
+  padding: 30px;
+  border-radius: 15px;
+  width: 100%;
+  max-width: 500px;
+}
+
+.main-audio {
+  width: 100%;
+  margin: 20px 0;
+}
+
+.controls {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+button, .download-btn {
+  background-color: #646cff;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 5px;
+  cursor: pointer;
+  font-weight: bold;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+button:hover, .download-btn:hover {
+  background-color: #535bf2;
+}
+
+.reset-btn {
+  background-color: transparent;
+  color: #646cff;
+  border: 1px solid #646cff;
+  width: 100%;
+  justify-content: center;
+}

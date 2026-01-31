@@ -1,0 +1,6 @@
+echo Starting Frontend...
+start cmd /k "npm run dev"
+
+echo Done! Opening Browser...
+timeout /t 5
+start http://localhost:5173
