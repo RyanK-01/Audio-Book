@@ -26,7 +26,6 @@ class TextProcessor:
     # def extract_text_from_pdf(self, pdf_path):
     #     with open(pdf_path, 'rb') as pdf_file:
     #         reader = PyPDF2.PdfReader(pdf_file)
-    #         last_seen_title =''
     #         full_text = ''
     #         for index, page in enumerate(reader.pages, start=1):
     #             text = page.extract_text()
