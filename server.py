@@ -1,9 +1,11 @@
 import os
 import threading
+import asyncio
 
 from flask import Flask, request, jsonify
 from flask_cors import CORS
 from text_processor.file_loader import detect_file_type
+from text_processor.proc_new import PodcastEngine
 
 app = Flask(__name__)
 CORS(app)
@@ -44,6 +46,10 @@ def upload_file():
 # get the script of the uploaded content
 def run_podcast_pipeline(filepath):
 
+    output_path = os.path.join(BASE_DIR, 'text_processor', 'outputs')
+    if not os.path.exists(output_path):
+        os.makedirs(output_path)
+
     # check if the content/ directory is empty
     if len(os.listdir(UPLOAD_FOLDER)) == 0:
         return jsonify({
@@ -58,8 +64,22 @@ def run_podcast_pipeline(filepath):
         print(f"[ERROR] No text could be extracted from {filepath}", flush=True)
         return
 
-    full_text = "\n".join([item['text'] for item in file_data])
-    print(f"[PIPELINE] Text extraction complete. Length: {len(full_text)} chars", flush=True)
+    extracted_text = "\n".join([item['text'] for item in file_data])
+    print(f"[PIPELINE] Text extraction complete. \n{len(extracted_text)} chars", flush=True)
+
+    # use the podcast engine
+    engine = PodcastEngine()
+    chunks = engine.get_chunks(extracted_text)
+    script = engine.generate_script(chunks)
+
+    output_path = os.path.join(BASE_DIR, 'text_processor', 'outputs')
+    filename = os.path.basename(filepath)
+    new_filename = ".".join(filename.split('.')[:-1]) + ".mp3"
+    final_destination = os.path.join(output_path, new_filename)
+
+    asyncio.run(engine.create_audio(script, output_name=final_destination))
+
+    print("OUTPUT DONE")
 
 
 if __name__ == '__main__':

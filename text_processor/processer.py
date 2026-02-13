@@ -8,7 +8,7 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 class TextProcessor:
     def __init__(self):
-        
+
         #Load the local .env file
         load_dotenv()
         self.api_key = os.getenv('GEMINI_API_KEY')
@@ -26,7 +26,7 @@ class TextProcessor:
     def get_chunk(self, full_text):
         chunk = self.text_splitter.split_text(full_text)
         return chunk
-    
+
     '''Generate Script'''
     def generate_script(self, chunks):
         full_script = []
@@ -38,7 +38,7 @@ class TextProcessor:
             system_prompt = f'''
             ### ROLE
             You are a professional podcast producer. Your job is to convert study notes into a
-            strictly structured JSON dialouge script. Assume that the listener has NO prior knowledge 
+            strictly structured JSON dialouge script. Assume that the listener has NO prior knowledge
             of this topic, try to break down concepts into simpler chunks.
 
             ### CHARACTERS INVOLVED
@@ -56,7 +56,7 @@ class TextProcessor:
             Follow this exact schema:
             [
                 {{'speaker': 'Alex', 'text': 'Wait, so how does that work?'}}
-                {{'speaker': 'John', 'text': 'Think of it like a battery...'}}           
+                {{'speaker': 'John', 'text': 'Think of it like a battery...'}}
             ]
             '''
 
@@ -76,7 +76,7 @@ class TextProcessor:
                 ),
                 contents=user_prompt # Pass data here
             )
-                        
+
             # Clean and parse JSON
             clean_text = response.text.replace("```json", "").replace("```", "").strip()
             try:
@@ -85,7 +85,7 @@ class TextProcessor:
                 previous_text = str(current_segment[-3:])
             except json.JSONDecodeError:
                 print(f"Error parsing JSON for chunk: {chunk[:50]}...")
-        
+
         return full_script
 
 if __name__ == '__main__':
@@ -94,13 +94,13 @@ if __name__ == '__main__':
     script_dir = os.path.dirname(os.path.abspath(__file__))
     pdf_path = os.path.join(script_dir, 'Adobe_sample.pdf')
     file_data = detect_file_type(pdf_path)
-    
+
     if isinstance(file_data, list):
         full_text = '\n'.join([item['text'] for item in file_data])
     else:
         full_text = file_data
-    
+
     chunks = processor.get_chunk(full_text)
-    
+
     test_script = processor.generate_script(chunks[:1])
     print(json.dumps(test_script, indent=2))
