@@ -416,6 +416,9 @@ sketch
 *.pdf
 *.pptx
 
+# output files
+*.mp3
+
 node_modules
 text_processor/content/
 text_processor/outputs/
