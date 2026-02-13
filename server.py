@@ -14,7 +14,10 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 # 2. Join it with your desired folder
 UPLOAD_FOLDER = os.path.join(BASE_DIR, 'text_processor', 'content')
+OUTPUT_FOLDER = os.path.join(BASE_DIR, 'text_processor', 'outputs')
+
 app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
+app.config['OUTPUT_FOLDER'] = OUTPUT_FOLDER
 
 @app.route('/upload', methods=['POST'])
 def upload_file():
@@ -72,13 +75,21 @@ def run_podcast_pipeline(filepath):
     chunks = engine.get_chunks(extracted_text)
     script = engine.generate_script(chunks)
 
-    output_path = os.path.join(BASE_DIR, 'text_processor', 'outputs')
+    # name of the output file
+
     filename = os.path.basename(filepath)
+    output_path = app.config['OUTPUT_FOLDER']
+
     new_filename = ".".join(filename.split('.')[:-1]) + ".mp3"
     final_destination = os.path.join(output_path, new_filename)
 
     script_filename = f"{new_filename}_script.txt"
-    script_path = os.path.join(app.config['OUTPUT_FOLDER'], script_filename)
+    script_path = os.path.join(output_path, script_filename)
+
+    with open(script_path, "w", encoding="utf-8") as f:
+        f.write(script)
+    print(f"[1] Script saved to: {script_path}", flush=True)
+
 
     asyncio.run(engine.create_audio(script, output_name=final_destination))
 
