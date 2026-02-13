@@ -45,7 +45,7 @@ class PodcastEngine:
 
         return full_script_text
 
-    async def create_audio(self, script_text, output_name):
+    async def create_audio(self, script_text, output_path):
         """Processes plain text line-by-line to generate audio."""
         lines = script_text.strip().split('\n')
 
@@ -71,7 +71,7 @@ class PodcastEngine:
                 # If a line doesn't have a label, we skip it to prevent mono-voice errors
                 continue
 
-            filename = f"part_{i:03d}.mp3"
+            filename = os.path.join(output_path, f'part_{i:03d}.mp3')
             temp_files.append(filename)
 
             communicate = edge_tts.Communicate(clean_text, voice)
@@ -82,11 +82,11 @@ class PodcastEngine:
 
         # Combine them using the shell command as requested
         # Wrapped output_name in quotes to handle spaces
-        os.system(f'cat part_*.mp3 > "{output_name}"')
+        os.system(f'cat {os.path.join(output_path, 'part_*.mp3')} > "{os.path.join(output_path, 'audio.mp3')}"')
 
         # Cleanup temp files
         for f in temp_files:
             if os.path.exists(f):
                 os.remove(f)
 
-        print(f"[SUCCESS] Podcast ready at: {output_name}", flush=True)
+        print(f"[SUCCESS] Podcast ready at: {output_path}", flush=True)

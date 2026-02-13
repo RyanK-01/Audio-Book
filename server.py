@@ -5,7 +5,7 @@ import asyncio
 from flask import Flask, request, jsonify
 from flask_cors import CORS
 from text_processor.file_loader import detect_file_type
-from text_processor.proc_new import PodcastEngine
+from text_processor.processor import PodcastEngine
 
 app = Flask(__name__)
 CORS(app)
@@ -73,25 +73,31 @@ def run_podcast_pipeline(filepath):
     # use the podcast engine
     engine = PodcastEngine()
     chunks = engine.get_chunks(extracted_text)
-    script = engine.generate_script(chunks)
+    # script = engine.generate_script(chunks)
 
     # name of the output file
-
     filename = os.path.basename(filepath)
     output_path = app.config['OUTPUT_FOLDER']
+    filename = ".".join(filename.split('.')[:-1])
 
-    new_filename = ".".join(filename.split('.')[:-1]) + ".mp3"
-    final_destination = os.path.join(output_path, new_filename)
+    audio_path = os.path.join(output_path, f'{filename}.mp3')
+    script_path = os.path.join(output_path, f'{filename}_script.txt')
 
-    script_filename = f"{new_filename}_script.txt"
-    script_path = os.path.join(output_path, script_filename)
+    # temporary to not exahust api
+    script = ''
+    with open(script_path, 'r') as file:
+        script = file.read()
 
-    with open(script_path, "w", encoding="utf-8") as f:
-        f.write(script)
-    print(f"[1] Script saved to: {script_path}", flush=True)
+    print("[SCRIPT] read script", flush=True)
 
+    # save the script to the output path
+    # f = open(script_path, "w", encoding="utf-8")
+    # f.write(script)
+    # f.close()
+    # print(f"[1][SCRIPT] Script saved to: {script_path}", flush=True)
 
-    asyncio.run(engine.create_audio(script, output_name=final_destination))
+    # save the audio to output path
+    asyncio.run(engine.create_audio(script, output_path=output_path))
 
     print("OUTPUT DONE")
 
