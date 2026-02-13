@@ -1,6 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { Loader2, UploadCloud, Download, Play, Pause } from 'lucide-react';
+import axios from 'axios';
 import './App.css'; // We will style this next
 
 function App() {
@@ -17,13 +18,29 @@ function App() {
   // === HANDLERS ===
   
   // 1. Handle File Upload (Section 2.1 in PDF)
-  const onDrop = (acceptedFiles) => {
+  const onDrop = async (acceptedFiles) => {
     const uploadedFile = acceptedFiles[0];
     setFile(uploadedFile);
     
-    // SIMULATION: Since we don't have the Backend (Section 3) yet,
-    // we will fake the process to show the UI working.
-    handleProcessFile();
+    setStatus('processing');
+    const formData = new FormData();
+    formData.append('file', uploadedFile);
+
+    try {
+      const response = await axios.post('http://localhost:5001/upload', formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      });
+      console.log(response.data);
+      setStatus('ready');
+      // For now, we use a dummy audio file. Later, this comes from the API.
+      setAudioUrl("https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3");
+    } catch (error) {
+      console.error('Error uploading file:', error);
+      alert('Error uploading file. Please try again.');
+      setStatus('idle');
+    }
   };
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({ 
@@ -35,18 +52,6 @@ function App() {
     },
     maxFiles: 1
   });
-
-  // 2. Handle Processing (Section 2.2 in PDF)
-  const handleProcessFile = () => {
-    setStatus('processing');
-    
-    // Fake a 3-second delay to simulate AI "Reading" and "Recording"
-    setTimeout(() => {
-      setStatus('ready');
-      // For now, we use a dummy audio file. Later, this comes from the API.
-      setAudioUrl("https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"); 
-    }, 3000);
-  };
 
   // 3. Audio Player Controls (Section 2.3 in PDF)
   const changeSpeed = () => {
