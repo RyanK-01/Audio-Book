@@ -10,32 +10,32 @@ function App() {
   const [file, setFile] = useState(null);
   const [status, setStatus] = useState('idle'); // Options: 'idle', 'processing', 'ready'
   const [audioUrl, setAudioUrl] = useState(null);
-  
+
   // Audio Player State
   const audioRef = useRef(null); // Connects to the HTML <audio> tag
   const [playbackRate, setPlaybackRate] = useState(1.0);
 
   // === HANDLERS ===
-  
+
   // 1. Handle File Upload (Section 2.1 in PDF)
   const onDrop = async (acceptedFiles) => {
     const uploadedFile = acceptedFiles[0];
     setFile(uploadedFile);
-    
+
     setStatus('processing');
     const formData = new FormData();
     formData.append('file', uploadedFile);
 
     try {
-      const response = await axios.post('http://localhost:5001/upload', formData, {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
-      });
+
+      const response = await axios.post('http://localhost:5001/upload', formData);
+
+      setAudioUrl(`${response.data.audio_url}?t=${new Date().getTime()}`);
       console.log(response.data);
       setStatus('ready');
+
       // For now, we use a dummy audio file. Later, this comes from the API.
-      setAudioUrl("https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3");
+      // setAudioUrl("https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3");
     } catch (error) {
       console.error('Error uploading file:', error);
       alert('Error uploading file. Please try again.');
@@ -43,7 +43,7 @@ function App() {
     }
   };
 
-  const { getRootProps, getInputProps, isDragActive } = useDropzone({ 
+  const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
     accept: {
       'application/pdf': ['.pdf'],
@@ -91,7 +91,7 @@ function App() {
       {status === 'ready' && audioUrl && (
         <div className="player-zone">
           <h2>Your Audio Brief is Ready!</h2>
-          
+
           <audio ref={audioRef} controls src={audioUrl} className="main-audio" />
 
           <div className="controls">

@@ -80,9 +80,15 @@ class PodcastEngine:
         print(f"[AUDIO] Generating {len(combined_tasks)} segments...", flush=True)
         await asyncio.gather(*combined_tasks)
 
+        final_mp3 = os.path.join(output_path, 'audio.mp3')
+        with open(final_mp3, 'wb') as outfile:
+            for f in temp_files:
+                with open(f, 'rb') as infile:
+                    outfile.write(infile.read())
+
         # Combine them using the shell command as requested
         # Wrapped output_name in quotes to handle spaces
-        os.system(f'cat {os.path.join(output_path, 'part_*.mp3')} > "{os.path.join(output_path, 'audio.mp3')}"')
+        # os.system(f'cat {os.path.join(output_path, 'part_*.mp3')} > "{os.path.join(output_path, 'audio.mp3')}"')
 
         # Cleanup temp files
         for f in temp_files:
