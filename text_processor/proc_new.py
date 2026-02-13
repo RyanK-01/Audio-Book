@@ -1,87 +1,92 @@
 import os
 import asyncio
-import json
 import edge_tts
-
 from google import genai
 from google.genai import types
 from dotenv import load_dotenv
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
+# Using the prompts you preferred
 SYSTEM_PROMPT = (
-                "### ROLE\n"
-                "You are a professional podcast producer. Convert study notes into a strictly structured JSON dialogue script. "
-                "Assume the listener has NO prior knowledge; break down concepts into simple analogies.\n\n"
-                "### CHARACTERS\n"
-                "1. Alex (Host): Curious, energetic student asking clarifying questions.\n"
-                "2. John (Expert): Calm, knowledgeable, uses everyday language.\n\n"
-                "### INSTRUCTIONS\n"
-                "1. Continue naturally from CONTEXT. (No 'Welcome back').\n"
-                "2. Explain INPUT DATA clearly. Keep interactions short (2-3 sentences per turn).\n"
-                "3. End naturally. No 'Goodbye' unless the text explicitly ends."
+    "Convert these notes into a natural 2-person dialogue. "
+    "IMPORTANT: Only use the labels ALEX: and SAM: to show who is speaking. "
+    "Do not include stage directions or intros. Just the conversation."
 )
 
 class PodcastEngine:
     def __init__(self):
         load_dotenv()
+        # Initializing client with your preferred SDK structure
         self.client = genai.Client(api_key=os.getenv('GEMINI_API_KEY'))
         self.text_splitter = RecursiveCharacterTextSplitter(
-            chunk_size=30000,
+            chunk_size=15000,
             chunk_overlap=1000,
             length_function=len
         )
 
     def get_chunks(self, full_text):
-        """Splits text using LangChain."""
+        """Splits text using your LangChain settings."""
         return self.text_splitter.split_text(full_text)
 
     def generate_script(self, chunks):
-        full_script = []
-        previous_text = ''
+        """Generates a plain text script with ALEX: and SAM: labels."""
+        full_script_text = ""
 
         for chunk in chunks:
-            # ... (rest of your generation code) ...
+            # Passing instructions as system_instruction for better model following
+            response = self.client.models.generate_content(
+                model='gemini-2.5-flash',
+                config=types.GenerateContentConfig(
+                    system_instruction=SYSTEM_PROMPT
+                ),
+                contents=chunk
+            )
+            full_script_text += response.text + "\n"
 
-            try:
-                # Ensure the response is parsed from a JSON string to a Python list
-                current_segment = json.loads(response.text)
+        return full_script_text
 
-                # Critical check: if current_segment is somehow a string, parse it again
-                if isinstance(current_segment, str):
-                    current_segment = json.loads(current_segment)
+    async def create_audio(self, script_text, output_name):
+        """Processes plain text line-by-line to generate audio."""
+        lines = script_text.strip().split('\n')
 
-                full_script.extend(current_segment)
-                previous_text = str(current_segment[-3:])
-            except Exception as e:
-                print(f"JSON Error: {e}", flush=True)
-        return full_script
-
-    async def create_audio(self, script_json, output_name):
-        """Converts JSON to MP3 using concurrent Edge-TTS tasks."""
+        # High-quality Neural voices
         VOICE_ALEX = "en-US-AndrewNeural"
-        VOICE_JOHN = "en-US-ChristopherNeural"
-        tasks, temp_files = [], []
+        VOICE_SAM = "en-US-AvaNeural"
 
-        # Get the directory of the final output to store temp files there
-        output_dir = os.path.dirname(output_name)
-        if not os.path.exists(output_dir):
-            os.makedirs(output_dir)
+        combined_tasks = []
+        temp_files = []
 
-        for i, entry in enumerate(script_json):
-            voice = VOICE_ALEX if "Alex" in entry.get('speaker', '') else VOICE_JOHN
-            # Save temp files directly in the output directory to avoid path issues
-            filename = os.path.join(output_dir, f"part_{i:03d}.mp3")
+        # Process lines and strip labels
+        for i, line in enumerate(lines):
+            line = line.strip()
+            if not line: continue
+
+            if line.startswith("ALEX:"):
+                clean_text = line.replace("ALEX:", "").strip()
+                voice = VOICE_ALEX
+            elif line.startswith("SAM:"):
+                clean_text = line.replace("SAM:", "").strip()
+                voice = VOICE_SAM
+            else:
+                # If a line doesn't have a label, we skip it to prevent mono-voice errors
+                continue
+
+            filename = f"part_{i:03d}.mp3"
             temp_files.append(filename)
-            tasks.append(edge_tts.Communicate(entry.get('text', ''), voice).save(filename))
 
-        await asyncio.gather(*tasks)
+            communicate = edge_tts.Communicate(clean_text, voice)
+            combined_tasks.append(communicate.save(filename))
 
-        # Merge segments using absolute paths and wildcards
-        # We use a quoted string for the wildcard to ensure the shell handles it correctly
-        merge_cmd = f'cat "{output_dir}/part_*.mp3" > "{output_name}"'
-        os.system(merge_cmd)
+        print(f"[AUDIO] Generating {len(combined_tasks)} segments...", flush=True)
+        await asyncio.gather(*combined_tasks)
 
-        # Cleanup
+        # Combine them using the shell command as requested
+        # Wrapped output_name in quotes to handle spaces
+        os.system(f'cat part_*.mp3 > "{output_name}"')
+
+        # Cleanup temp files
         for f in temp_files:
             if os.path.exists(f):
                 os.remove(f)
+
+        print(f"[SUCCESS] Podcast ready at: {output_name}", flush=True)

@@ -77,6 +77,9 @@ def run_podcast_pipeline(filepath):
     new_filename = ".".join(filename.split('.')[:-1]) + ".mp3"
     final_destination = os.path.join(output_path, new_filename)
 
+    script_filename = f"{new_filename}_script.txt"
+    script_path = os.path.join(app.config['OUTPUT_FOLDER'], script_filename)
+
     asyncio.run(engine.create_audio(script, output_name=final_destination))
 
     print("OUTPUT DONE")
