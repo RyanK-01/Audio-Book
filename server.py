@@ -10,15 +10,6 @@ from text_processor.processor import PodcastEngine
 app = Flask(__name__)
 CORS(app)
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-
-# 2. Join it with your desired folder
-UPLOAD_FOLDER = os.path.join(BASE_DIR, 'text_processor', 'content')
-OUTPUT_FOLDER = os.path.join(BASE_DIR, 'text_processor', 'outputs')
-
-app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
-app.config['OUTPUT_FOLDER'] = OUTPUT_FOLDER
-
 @app.route('/upload', methods=['POST'])
 def upload_file():
     if 'file' not in request.files:
@@ -103,4 +94,21 @@ def run_podcast_pipeline(filepath):
 
 
 if __name__ == '__main__':
+
+    BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+    UPLOAD_FOLDER = os.path.join(BASE_DIR, 'text_processor', 'content')
+    OUTPUT_FOLDER = os.path.join(BASE_DIR, 'text_processor', 'outputs')
+
+    # ensure the folders are existing
+
+    if not os.path.exists(UPLOAD_FOLDER):
+        os.makedirs(UPLOAD_FOLDER)
+
+    if not os.path.exists(OUTPUT_FOLDER):
+        os.makedirs(OUTPUT_FOLDER)
+
+    app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
+    app.config['OUTPUT_FOLDER'] = OUTPUT_FOLDER
+
     app.run(debug=True, port=5001)
