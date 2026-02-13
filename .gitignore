@@ -415,3 +415,7 @@ sketch
 *.docx
 *.pdf
 *.pptx
+
+node_modules
+text_processor/content/
+text_processor/outputs/
